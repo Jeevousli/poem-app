@@ -42,6 +42,22 @@ export const authAPI = {
     const response = await fetchWithAuth(`${API_URL}/auth/me`);
     return handleResponse(response);
   },
+
+  forgotPassword: async (email: string): Promise<{ message: string }> => {
+    const response = await fetchWithAuth(`${API_URL}/auth/forgot-password`, {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+    return handleResponse(response);
+  },
+
+  resetPassword: async (access_token: string, new_password: string): Promise<{ message: string }> => {
+    const response = await fetchWithAuth(`${API_URL}/auth/reset-password`, {
+      method: 'POST',
+      body: JSON.stringify({ access_token, new_password }),
+    });
+    return handleResponse(response);
+  },
 };
 
 // Poems API
@@ -187,6 +203,18 @@ export const followsAPI = {
     const response = await fetchWithAuth(`${API_URL}/follows/${userId}`, {
       method: 'POST',
     });
+    return handleResponse(response);
+  },
+
+  unfollow: async (userId: string): Promise<{ message: string; following: boolean }> => {
+    const response = await fetchWithAuth(`${API_URL}/follows/${userId}`, {
+      method: 'DELETE',
+    });
+    return handleResponse(response);
+  },
+
+  checkStatus: async (userId: string): Promise<{ isFollowing: boolean }> => {
+    const response = await fetchWithAuth(`${API_URL}/follows/check/${userId}`);
     return handleResponse(response);
   },
 

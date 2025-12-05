@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { poemsAPI } from '../services/api';
 import { PoemCard } from '../components/PoemCard';
 import { LoadingSkeleton } from '../components/Loading';
 import { Error } from '../components/Error';
-import { Icon } from '../components/Icon';
 import { getErrorMessage } from '../utils/error';
 import type { PoemWithAuthor } from '../types';
+import { Badge } from '../components/ui/badge';
 
 export const Home = () => {
   const [poems, setPoems] = useState<PoemWithAuthor[]>([]);
@@ -36,8 +37,7 @@ export const Home = () => {
 
   if (loading) {
     return (
-      <div className="pt-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold text-black mb-8">Latest Poems</h1>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
         <LoadingSkeleton />
       </div>
     );
@@ -45,32 +45,78 @@ export const Home = () => {
 
   if (error) {
     return (
-      <div className="pt-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
         <Error message={error} onRetry={loadPoems} />
       </div>
     );
   }
 
-  return (
-    <div className="pt-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pb-12">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-black mb-2">Latest Poems</h1>
-        <p className="text-gray-600">Discover beautiful poetry from our community</p>
-      </div>
+  const featuredPoem = poems[0];
+  const recentPoems = poems.slice(1);
 
-        {poems.length === 0 ? (
-          <div className="text-center py-12">
-            <Icon name="libraryBooks" className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No poems yet</h3>
-            <p className="text-gray-600">Be the first to share your poetry!</p>
+  return (
+    <div className="py-8 md:py-12 space-y-16">
+      {/* Featured Poem Section */}
+      {featuredPoem && (
+        <section className="animate-fade-in relative z-10">
+          <div className="text-center mb-8">
+            <Badge variant="outline" className="mb-4 bg-white/30 backdrop-blur-sm border-black/10 text-xs px-3 py-1 uppercase tracking-widest text-black/60">
+              Featured Piece
+            </Badge>
+          </div>
+          <div className="glass-panel rounded-3xl overflow-hidden p-1 shadow-2xl transition-all hover:scale-[1.01] duration-700">
+            <div className="bg-white/40 rounded-[20px] p-8 md:p-12 lg:p-16 flex flex-col md:flex-row gap-8 md:gap-16 items-center">
+              {featuredPoem.cover_url && (
+                <div className="w-full md:w-1/2 lg:w-5/12 aspect-[4/5] md:aspect-[3/4] relative rounded-lg overflow-hidden shadow-lg group">
+                  <img
+                    src={featuredPoem.cover_url}
+                    alt={featuredPoem.title}
+                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500" />
+                </div>
+              )}
+              <div className={`flex-1 text-center md:text-left ${!featuredPoem.cover_url ? 'w-full md:w-3/4 mx-auto' : ''}`}>
+                <h2 className="text-4xl md:text-6xl lg:text-7xl font-serif font-black text-black leading-tight mb-6">
+                  {featuredPoem.title}
+                </h2>
+                <div className="flex items-center justify-center md:justify-start gap-3 mb-8 text-black/70">
+                  <div className="w-8 h-[1px] bg-black/30" />
+                  <p className="text-sm font-medium tracking-wide uppercase">{featuredPoem.author.full_name || featuredPoem.author.username}</p>
+                </div>
+                <p className="text-xl md:text-2xl text-black/80 font-serif leading-relaxed line-clamp-4 md:line-clamp-6 mb-10 opacity-90 mx-auto md:mx-0 max-w-2xl">
+                  {featuredPoem.content}
+                </p>
+                <Link to={`/poem/${featuredPoem.id}`} className="inline-block bg-black text-white px-8 py-3 rounded-full font-sans text-sm font-medium tracking-wider hover:bg-black/80 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1">
+                  Read Full Poem
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Latest Poems Grid */}
+      <section className="space-y-10">
+        <div className="flex items-end justify-between border-b border-black/5 pb-4">
+          <h3 className="text-3xl font-serif font-bold text-black/90">Curated Collection</h3>
+          <span className="text-sm text-black/50 font-medium mb-1">{recentPoems.length} works</span>
+        </div>
+
+        {recentPoems.length === 0 ? (
+          <div className="text-center py-20 bg-white/20 backdrop-blur-sm rounded-xl border border-white/10">
+            <p className="text-gray-500 font-serif italic text-lg opacity-60">Explore more poetry soon...</p>
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {poems.map((poem) => (
-            <PoemCard key={poem.id} poem={poem} />
-          ))}
-        </div>
-      )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-12">
+            {recentPoems.map((poem, index) => (
+              <div key={poem.id} className="animate-fade-in" style={{ animationDelay: `${index * 100}ms` }}>
+                <PoemCard poem={poem} />
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 };

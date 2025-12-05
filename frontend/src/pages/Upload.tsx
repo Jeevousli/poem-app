@@ -15,15 +15,32 @@ export const Upload = () => {
     content: string;
     cover_url?: string | null;
     is_published: boolean;
+    cover_file?: File;
   }) => {
     setIsLoading(true);
     try {
-      const response = await poemsAPI.create(data);
-      setCreatedPoemId(response.poem.id);
-      
+      // 1. Create Poem first
+      const response = await poemsAPI.create({
+        title: data.title,
+        content: data.content,
+        // cover_url is optional/null initially, will be updated after upload
+        cover_url: null,
+        is_published: data.is_published,
+      });
+
+      const newPoemId = response.poem.id;
+      setCreatedPoemId(newPoemId);
+
+      // 2. Upload Cover if file exists
+      if (data.cover_file) {
+        await uploadAPI.uploadCover(newPoemId, data.cover_file);
+      }
+
       // Navigate to poem detail page
-      navigate(`/poem/${response.poem.id}`);
+      navigate(`/poem/${newPoemId}`);
     } catch (error) {
+      // Handle error (maybe show toast or alert)
+      console.error("Failed to create poem:", error);
       throw error;
     } finally {
       setIsLoading(false);
@@ -36,20 +53,20 @@ export const Upload = () => {
   };
 
   return (
-    <div className="pt-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto pb-12">
+    <div className="pt-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pb-12 relative">
       {/* Back Button */}
-      <div className="mb-6">
+      <div className="absolute top-8 left-4 md:left-8">
         <BackButton />
       </div>
 
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-black mb-2">Create New Poem</h1>
-        <p className="text-gray-600">Share your poetry with the community</p>
+      <div className="mb-12 text-center space-y-2">
+        <h1 className="text-4xl md:text-5xl font-serif font-bold text-black tracking-tight">Compose</h1>
+        <p className="text-lg text-muted-foreground font-serif">Share your soul with the world</p>
       </div>
 
-      <div className="card p-8">
-        <PoemEditor 
-          onSubmit={handleSubmit} 
+      <div className="animate-fade-in-up">
+        <PoemEditor
+          onSubmit={handleSubmit}
           isLoading={isLoading}
           onCoverUpload={createdPoemId ? handleCoverUpload : undefined}
           poem={createdPoemId ? { id: createdPoemId } as any : undefined}

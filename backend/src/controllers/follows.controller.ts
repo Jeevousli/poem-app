@@ -1,111 +1,120 @@
 import { Request, Response } from 'express';
 import { supabase } from '../config/supabase';
-// Type definitions are automatically loaded from src/types/express.d.ts
 
+// Follow a user
 export const followUser = async (req: Request, res: Response): Promise<void> => {
   try {
-    if (!req.user) {
-      res.status(401).json({ error: 'Authentication required' });
+    const followerId = req.user?.id;
+    const followingId = req.params.id;
+
+    if (!followerId) {
+      res.status(401).json({ error: 'Unauthorized' });
       return;
     }
 
-    const { id: following_id } = req.params;
-
-    // Check if trying to follow self
-    if (req.user.id === following_id) {
+    if (followerId === followingId) {
       res.status(400).json({ error: 'Cannot follow yourself' });
-      return;
-    }
-
-    // Check if user exists
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('id', following_id)
-      .single();
-
-    if (profileError || !profile) {
-      res.status(404).json({ error: 'User not found' });
       return;
     }
 
     // Check if already following
     const { data: existingFollow } = await supabase
       .from('follows')
-      .select('id')
-      .eq('follower_id', req.user.id)
-      .eq('following_id', following_id)
+      .select('*')
+      .eq('follower_id', followerId)
+      .eq('following_id', followingId)
       .single();
 
     if (existingFollow) {
-      // Unfollow
-      const { error } = await supabase
-        .from('follows')
-        .delete()
-        .eq('follower_id', req.user.id)
-        .eq('following_id', following_id);
-
-      if (error) {
-        res.status(400).json({ error: error.message });
-        return;
-      }
-
-      res.json({ message: 'User unfollowed', following: false });
+      res.status(400).json({ error: 'Already following this user' });
       return;
     }
 
-    // Follow
-    const { data: follow, error } = await supabase
+    const { error } = await supabase
       .from('follows')
       .insert({
-        follower_id: req.user.id,
-        following_id,
-      })
-      .select()
-      .single();
+        follower_id: followerId,
+        following_id: followingId
+      });
 
-    if (error || !follow) {
-      res.status(400).json({ error: error?.message || 'Failed to follow user' });
-      return;
-    }
+    if (error) throw error;
 
-    res.json({ message: 'User followed', following: true, follow });
+    res.status(201).json({ message: 'Successfully followed user', following: true });
   } catch (error) {
     console.error('Follow user error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
 
-export const getFollowers = async (req: Request, res: Response): Promise<void> => {
+// Unfollow a user
+export const unfollowUser = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id: user_id } = req.params;
-    const { limit = 50, offset = 0 } = req.query;
+    const followerId = req.user?.id;
+    const followingId = req.params.id;
 
-    // Check if user exists
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('id', user_id)
-      .single();
-
-    if (profileError || !profile) {
-      res.status(404).json({ error: 'User not found' });
+    if (!followerId) {
+      res.status(401).json({ error: 'Unauthorized' });
       return;
     }
+
+    const { error } = await supabase
+      .from('follows')
+      .delete()
+      .eq('follower_id', followerId)
+      .eq('following_id', followingId);
+
+    if (error) throw error;
+
+    res.json({ message: 'Successfully unfollowed user', following: false });
+  } catch (error) {
+    console.error('Unfollow user error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+// Check if current user is following target user
+export const checkFollowStatus = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const followerId = req.user?.id; // Optional auth
+    const followingId = req.params.id;
+
+    if (!followerId) {
+      res.json({ isFollowing: false });
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('follows')
+      .select('*')
+      .eq('follower_id', followerId)
+      .eq('following_id', followingId)
+      .single();
+
+    if (error && error.code !== 'PGRST116') throw error;
+
+    res.json({ isFollowing: !!data });
+  } catch (error) {
+    console.error('Check follow status error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+// Get followers of a user
+export const getFollowers = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userId = req.params.id;
+    const { limit = 50, offset = 0 } = req.query;
 
     const { data: follows, error } = await supabase
       .from('follows')
       .select(`
         follower:profiles!follows_follower_id_fkey(*)
       `)
-      .eq('following_id', user_id)
+      .eq('following_id', userId)
       .order('created_at', { ascending: false })
       .range(Number(offset), Number(offset) + Number(limit) - 1);
 
-    if (error) {
-      res.status(400).json({ error: error.message });
-      return;
-    }
+    if (error) throw error;
 
     const followers = follows?.map((f: any) => f.follower) || [];
 
@@ -116,36 +125,22 @@ export const getFollowers = async (req: Request, res: Response): Promise<void> =
   }
 };
 
+// Get users followed by a user
 export const getFollowing = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id: user_id } = req.params;
+    const userId = req.params.id;
     const { limit = 50, offset = 0 } = req.query;
-
-    // Check if user exists
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('id', user_id)
-      .single();
-
-    if (profileError || !profile) {
-      res.status(404).json({ error: 'User not found' });
-      return;
-    }
 
     const { data: follows, error } = await supabase
       .from('follows')
       .select(`
         following:profiles!follows_following_id_fkey(*)
       `)
-      .eq('follower_id', user_id)
+      .eq('follower_id', userId)
       .order('created_at', { ascending: false })
       .range(Number(offset), Number(offset) + Number(limit) - 1);
 
-    if (error) {
-      res.status(400).json({ error: error.message });
-      return;
-    }
+    if (error) throw error;
 
     const following = follows?.map((f: any) => f.following) || [];
 

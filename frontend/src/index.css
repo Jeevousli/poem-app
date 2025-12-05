@@ -1,44 +1,154 @@
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@300;400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  * {
-    @apply box-border;
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+
+    --radius: 0.75rem;
   }
-  
-  body {
-    @apply m-0 p-0 font-sans bg-white text-gray-900 antialiased;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-  
-  #root {
-    @apply min-h-screen;
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
   }
 }
 
-@layer components {
-  .btn-primary {
-    @apply bg-black text-white px-6 py-3 rounded-full font-medium 
-           hover:bg-gray-800 transition-colors duration-200 
-           active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+@layer base {
+  * {
+    @apply border-border;
   }
-  
-  .btn-secondary {
-    @apply bg-white text-black border border-gray-300 px-6 py-3 rounded-full font-medium 
-           hover:bg-gray-50 transition-colors duration-200 
-           active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+
+  body {
+    @apply bg-background text-foreground antialiased transition-colors duration-500;
+    font-family: 'Inter', sans-serif;
+    background-color: #faf7f0;
+    overflow-x: hidden;
+    width: 100%;
   }
-  
-  .input-field {
-    @apply w-full px-4 py-3 rounded-xl border border-gray-300 
-           focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent
-           transition-all duration-200 text-base;
+
+  /* Global Grain Overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 50;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    mix-blend-mode: overlay;
   }
-  
-  .card {
-    @apply bg-white rounded-2xl shadow-sm border border-gray-100 
-           hover:shadow-md transition-shadow duration-200;
+
+  /* Dark mode overrides */
+  .dark body {
+    background-color: #0c0c0c;
+  }
+
+  .dark body::before {
+    opacity: 0.2;
+    mix-blend-mode: screen;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-serif {
+    font-family: 'IM Fell English SC', serif;
+  }
+}
+
+/* Glassmorphism Utilities - Refined for "Apple/Premium" feel */
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/20 backdrop-blur-xl border border-white/15 shadow-sm;
+  }
+
+  .glass-card {
+    @apply bg-white/30 backdrop-blur-lg border border-white/20 shadow-sm hover:shadow-md hover:bg-white/40 transition-all duration-500 ease-out;
+  }
+
+  .glass-input {
+    @apply bg-white/20 backdrop-blur-md border border-white/20 focus:bg-white/40 focus:border-white/40 transition-all duration-300 outline-none;
+  }
+
+  .text-shadow-sm {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Aspect Ratio */
+  .aspect-w-16 {
+    position: relative;
+    padding-bottom: 56.25%;
+    /* 16:9 */
+  }
+
+  .aspect-w-16>* {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
   }
 }
