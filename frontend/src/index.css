@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -38,33 +38,42 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* 
+      Base color requested: #7f7f7f (HSL: 0 0% 50%)
+      Since 50% gray is too light for a functional dark mode background (poor contrast),
+      we interpret "Base color" as the foundation for the palette.
+      
+      Background: Deep Gray (derived from base, much darker)
+      Card: Slightly lighter than BG
+      Border: The actual #7f7f7f or close to it
+    */
+    --background: 0 0% 12%; /* #1f1f1f - Clean Deep Gray */
+    --foreground: 0 0% 90%; /* #e5e5e5 - Soft White */
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 0 0% 16%; /* #292929 - Surface */
+    --card-foreground: 0 0% 90%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 0 0% 16%;
+    --popover-foreground: 0 0% 90%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 0 0% 90%;
+    --primary-foreground: 0 0% 15%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 0 0% 25%;
+    --secondary-foreground: 0 0% 90%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 0 0% 25%;
+    --muted-foreground: 0 0% 60%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 0 0% 25%;
+    --accent-foreground: 0 0% 90%;
 
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --border: 0 0% 30%; /* Subtle border */
+    --input: 0 0% 25%;
+    --ring: 0 0% 50%; /* #7f7f7f - The requested base color as focus ring/accent */
   }
 }
 
@@ -75,35 +84,68 @@
 
   body {
     @apply bg-background text-foreground antialiased transition-colors duration-500;
-    font-family: 'Inter', sans-serif;
-    background-color: #faf7f0;
+    font-family: 'IM Fell English SC', serif;
+    /* Light mode specific background */
+    background-color: hsl(var(--background)); 
+    
     overflow-x: hidden;
     width: 100%;
+    min-height: 100vh;
+    position: relative;
+  }
+  
+  /* Only apply complex gradients in light mode to keep dark mode clean/minimal as requested */
+  html:not(.dark) body {
+    background-color: #faf7f1;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.9), transparent 55%),
+      radial-gradient(circle at 80% 0%, rgba(255, 226, 208, 0.25), transparent 50%),
+      linear-gradient(120deg, rgba(255, 255, 255, 0.3), rgba(250, 247, 241, 0.9));
   }
 
-  /* Global Grain Overlay */
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Paper grain overlay - Reduced opacity in dark mode */
   body::before {
     content: "";
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
     pointer-events: none;
-    z-index: 50;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
-    opacity: 0.5;
-    mix-blend-mode: overlay;
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+    opacity: 0.32;
+    mix-blend-mode: multiply;
+    transition: opacity 0.5s;
   }
 
-  /* Dark mode overrides */
+  /* Gentle vignette */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: -5%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(circle at center, rgba(0, 0, 0, 0.08), transparent 65%);
+    opacity: 0.4;
+    transition: opacity 0.5s;
+  }
+
+  /* Dark mode overrides for body styles */
   .dark body {
-    background-color: #0c0c0c;
+    background-image: none; /* Clean dark background as requested */
   }
 
   .dark body::before {
-    opacity: 0.2;
-    mix-blend-mode: screen;
+    opacity: 0.05; /* Faint noise for texture */
+    mix-blend-mode: overlay;
+  }
+
+  .dark body::after {
+    opacity: 0.2; /* Subtle vignette */
+    background: radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.4));
   }
 
   h1,
@@ -117,19 +159,72 @@
   }
 }
 
-/* Glassmorphism Utilities - Refined for "Apple/Premium" feel */
+/* Glassmorphism Utilities */
 @layer utilities {
   .glass-panel {
-    @apply bg-white/20 backdrop-blur-xl border border-white/15 shadow-sm;
+    @apply backdrop-blur-2xl border transition-all duration-500 ease-out shadow-lg;
+    /* Light Mode */
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.25));
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .dark .glass-panel {
+    /* Dark Mode - Using #7f7f7f (127,127,127) influence in the glass tint */
+    background: linear-gradient(135deg, rgba(127, 127, 127, 0.15), rgba(30, 30, 30, 0.4));
+    border-color: rgba(127, 127, 127, 0.2); /* The requested gray as subtle border */
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
   }
 
   .glass-card {
-    @apply bg-white/30 backdrop-blur-lg border border-white/20 shadow-sm hover:shadow-md hover:bg-white/40 transition-all duration-500 ease-out;
+    @apply backdrop-blur-xl border transition-all duration-500 ease-out shadow-md;
+    /* Light Mode */
+    background: linear-gradient(130deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.35));
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+  }
+
+  .dark .glass-card {
+    /* Dark Mode */
+    background: linear-gradient(130deg, rgba(127, 127, 127, 0.1), rgba(20, 20, 20, 0.6));
+    border-color: rgba(127, 127, 127, 0.15);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+  
+  .dark .glass-card:hover {
+    background: linear-gradient(130deg, rgba(127, 127, 127, 0.15), rgba(30, 30, 30, 0.7));
+    border-color: rgba(127, 127, 127, 0.3);
   }
 
   .glass-input {
-    @apply bg-white/20 backdrop-blur-md border border-white/20 focus:bg-white/40 focus:border-white/40 transition-all duration-300 outline-none;
+    @apply backdrop-blur-lg border transition-all duration-300 outline-none;
+    /* Light Mode */
+    background: rgba(255, 255, 255, 0.55);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
   }
+  
+  .glass-input:focus {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(0,0,0,0.2);
+  }
+
+  .dark .glass-input {
+    /* Dark Mode */
+    background: rgba(0, 0, 0, 0.2);
+    border-color: rgba(127, 127, 127, 0.2);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+    color: white;
+  }
+  
+  .dark .glass-input:focus {
+    background: rgba(0, 0, 0, 0.4);
+    border-color: rgba(127, 127, 127, 0.5);
+  }
+
 
   .text-shadow-sm {
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);

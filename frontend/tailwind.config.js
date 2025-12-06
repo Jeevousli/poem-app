@@ -18,7 +18,8 @@ export default {
     extend: {
       fontFamily: {
         serif: ['"IM Fell English SC"', 'serif'],
-        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['"IM Fell English SC"', 'serif'],
+        display: ['"IM Fell English SC"', 'serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -77,7 +78,7 @@ export default {
         "fade-in-up": {
           "0%": {
             opacity: "0",
-            transform: "translateY(10px)"
+            transform: "translateY(12px)"
           },
           "100%": {
             opacity: "1",
@@ -87,13 +88,30 @@ export default {
         "fade-in": {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" }
+        },
+        "float": {
+          "0%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-6px)" },
+          "100%": { transform: "translateY(0px)" }
+        },
+        "scale-in": {
+          "0%": {
+            opacity: "0",
+            transform: "scale(0.98)"
+          },
+          "100%": {
+            opacity: "1",
+            transform: "scale(1)"
+          }
         }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in-up": "fade-in-up 0.5s ease-out forwards",
-        "fade-in": "fade-in 0.3s ease-out forwards",
+        "fade-in": "fade-in 0.4s ease-out forwards",
+        "float": "float 8s ease-in-out infinite",
+        "scale-in": "scale-in 0.45s ease-out forwards",
       },
     },
   },

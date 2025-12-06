@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../utils/error';
-import { Card, CardHeader, CardContent, CardTitle, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -32,93 +31,85 @@ export const Login = () => {
   };
 
   return (
-    <div className="flex items-center justify-center py-12 md:py-20 bg-transparent">
-      {/* Background decoration */}
-      <div className="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-200/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-200/20 rounded-full blur-3xl" />
-      </div>
-
-      <div className="w-full max-w-md animate-fade-in-up">
-        {/* Logo/Brand */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-white/20 backdrop-blur-md shadow-sm mb-4">
-            <Icon name="libraryBooks" className="w-8 h-8 text-black" />
+    <div className="min-h-[80vh] flex items-center justify-center py-12 px-4">
+      <div className="w-full max-w-md animate-scale-in">
+        {/* Brand Header */}
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center p-4 rounded-2xl bg-black/5 mb-6 shadow-inner">
+            <Icon name="libraryBooks" className="w-10 h-10 text-black" />
           </div>
-          <h1 className="text-4xl font-serif font-bold text-black tracking-tight">Poetry</h1>
+          <h1 className="text-4xl font-serif font-black text-black tracking-tight mb-2">Welcome Back</h1>
+          <p className="text-gray-500 font-serif">Enter your study to continue writing.</p>
         </div>
 
-        <Card className="border-white/40 shadow-xl bg-white/60 backdrop-blur-xl">
-          <CardHeader className="space-y-1 text-center">
-            <CardTitle className="text-2xl">Welcome back</CardTitle>
-            <CardDescription>Enter your email to sign in to your account</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <div className="bg-red-500/10 border border-red-500/20 text-red-600 px-4 py-3 rounded-lg text-sm text-center">
-                  {error}
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  required
-                  disabled={isLoading}
-                  className="bg-white/50"
-                />
+        {/* Login Card */}
+        <div className="glass-panel rounded-3xl p-8 md:p-10 shadow-2xl">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {error && (
+              <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-sm text-center font-medium flex items-center justify-center gap-2">
+                <Icon name="info" className="w-4 h-4" />
+                {error}
               </div>
+            )}
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
-                  <Link to="/forgot-password" className="text-xs text-muted-foreground hover:text-black transition-colors">
-                    Forgot password?
-                  </Link>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  disabled={isLoading}
-                  className="bg-white/50"
-                />
-              </div>
-
-              <Button
-                type="submit"
-                variant="premium"
-                className="w-full"
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-xs uppercase tracking-wider text-gray-500 font-semibold pl-1">Email Address</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="poet@example.com"
+                required
                 disabled={isLoading}
-              >
-                {isLoading ? (
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                    Signing in...
-                  </div>
-                ) : (
-                  'Sign In'
-                )}
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center text-sm">
-              <span className="text-muted-foreground">Don't have an account? </span>
-              <Link to="/register" className="font-medium text-black hover:underline underline-offset-4">
-                Sign up
-              </Link>
+                className="glass-input h-12 rounded-xl text-base"
+              />
             </div>
-          </CardContent>
-        </Card>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between pl-1">
+                <Label htmlFor="password" className="text-xs uppercase tracking-wider text-gray-500 font-semibold">Password</Label>
+                <Link to="/forgot-password" className="text-xs font-medium text-black/60 hover:text-black transition-colors underline decoration-transparent hover:decoration-black/30">
+                  Forgot password?
+                </Link>
+              </div>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+                disabled={isLoading}
+                className="glass-input h-12 rounded-xl text-base"
+              />
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full h-12 rounded-xl bg-black text-white hover:bg-black/90 text-base font-medium shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <div className="flex items-center justify-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Signing in...</span>
+                </div>
+              ) : (
+                'Sign In'
+              )}
+            </Button>
+          </form>
+
+          <div className="mt-8 text-center">
+            <p className="text-sm text-gray-500">
+              Don't have an account?{' '}
+              <Link to="/register" className="font-bold text-black hover:underline underline-offset-4 decoration-2 decoration-black/20 hover:decoration-black transition-all">
+                Create an account
+              </Link>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

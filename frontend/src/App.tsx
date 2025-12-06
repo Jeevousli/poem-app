@@ -20,14 +20,14 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen text-foreground font-serif bg-transparent">
+        <div className="relative min-h-screen text-foreground font-serif">
           <Navbar />
-          <main className="pt-0 md:pt-0 pb-24 md:pb-0">
+          <main className="pt-0 md:pt-0 pb-24 md:pb-0 transition-colors duration-500">
             {/* Main container with padding to avoid overlap with fixed navbar if needed, 
                  but Navbar has built-in padding/spacing via its height. 
                  We'll add top padding here if the Navbar is fixed and overlapping content.
              */}
-            <div className="max-w-7xl mx-auto pt-16 md:pt-20 px-4 sm:px-6 lg:px-8 pb-24 md:pb-8">
+            <div className="max-w-7xl mx-auto pt-16 md:pt-20 px-4 sm:px-6 lg:px-8 pb-24 md:pb-8 animate-scale-in">
               <Routes>
                 {/* Public Routes */}
                 <Route path="/login" element={<Login />} />

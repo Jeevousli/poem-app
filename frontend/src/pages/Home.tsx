@@ -7,6 +7,8 @@ import { Error } from '../components/Error';
 import { getErrorMessage } from '../utils/error';
 import type { PoemWithAuthor } from '../types';
 import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import { FloatingPoemsScene } from '../components/FloatingPoemsScene';
 
 export const Home = () => {
   const [poems, setPoems] = useState<PoemWithAuthor[]>([]);
@@ -55,7 +57,47 @@ export const Home = () => {
   const recentPoems = poems.slice(1);
 
   return (
-    <div className="py-8 md:py-12 space-y-16">
+    <div className="py-6 md:py-12 space-y-12 md:space-y-20">
+      
+      {/* Hero Section */}
+      <section className="relative grid items-center gap-8 md:gap-12 rounded-[32px] glass-panel p-6 md:p-12 overflow-hidden transition-all duration-700 md:grid-cols-2">
+        <div className="space-y-6 relative z-10 order-2 md:order-1 text-center md:text-left">
+          <Badge variant="outline" className="bg-black/5 border-black/10 text-black/60 font-serif tracking-widest px-4 py-1">
+            WELCOME TO THE ATELIER
+          </Badge>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif leading-[1.1] text-black tracking-tight">
+            Sculpt your verses into living memories.
+          </h1>
+          <p className="text-lg text-black/70 font-serif max-w-lg mx-auto md:mx-0 leading-relaxed">
+            Join a community where words float in 3D space. Share your masterpiece, discover hidden gems, and watch your poetry come alive.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start pt-2">
+            <Link to="/upload" className="w-full sm:w-auto">
+              <Button size="lg" className="w-full sm:w-auto rounded-full px-8 py-6 text-base bg-black hover:bg-black/90 text-white shadow-lg hover:scale-105 transition-all">
+                Start Writing
+              </Button>
+            </Link>
+            <Link to="/search" className="w-full sm:w-auto">
+              <Button size="lg" variant="ghost" className="w-full sm:w-auto rounded-full px-8 py-6 text-base border border-black/10 hover:bg-black/5">
+                Explore Gallery
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        <div className="relative order-1 md:order-2 min-h-[300px] md:min-h-[400px] w-full flex items-center justify-center">
+           {/* 3D Scene Container */}
+           <div className="absolute inset-0 w-full h-full">
+             <FloatingPoemsScene />
+           </div>
+           {/* Floating Label */}
+           <div className="absolute -bottom-2 md:bottom-6 right-2 md:right-6 glass-card px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-medium text-black/80 animate-fade-in">
+             <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+             Live 3D Environment
+           </div>
+        </div>
+      </section>
+      
       {/* Featured Poem Section */}
       {featuredPoem && (
         <section className="animate-fade-in relative z-10">

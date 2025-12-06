@@ -53,18 +53,18 @@ export const Upload = () => {
   };
 
   return (
-    <div className="pt-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pb-12 relative">
-      {/* Back Button */}
-      <div className="absolute top-8 left-4 md:left-8">
+    <div className="pt-20 pb-12 container max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      
+      <div className="mb-8">
         <BackButton />
       </div>
 
-      <div className="mb-12 text-center space-y-2">
-        <h1 className="text-4xl md:text-5xl font-serif font-bold text-black tracking-tight">Compose</h1>
-        <p className="text-lg text-muted-foreground font-serif">Share your soul with the world</p>
+      <div className="mb-10 text-center space-y-3">
+        <h1 className="text-4xl md:text-5xl font-serif font-black text-black tracking-tight">Compose</h1>
+        <p className="text-lg text-muted-foreground font-serif italic">Share your soul with the world</p>
       </div>
 
-      <div className="animate-fade-in-up">
+      <div className="animate-scale-in glass-panel rounded-[32px] p-6 md:p-10 shadow-2xl">
         <PoemEditor
           onSubmit={handleSubmit}
           isLoading={isLoading}
